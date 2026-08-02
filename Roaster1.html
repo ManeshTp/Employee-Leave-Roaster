@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Roster - Amazon KLZD</title>
+    <style>
+        :root {
+            --primary: #1e293b;
+            --header-bg: #0f172a;
+            --border-color: #cbd5e1;
+            --bg-light: #f8fafc;
+            --text-dark: #334155;
+            --present-bg: #dcfce7;
+            --present-text: #166534;
+            --absent-bg: #fee2e2;
+            --absent-text: #991b1b;
+            --warning-bg: #fef3c7;
+            --warning-text: #92400e;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            padding: 20px;
+            color: var(--text-dark);
+        }
+
+        .dashboard-card {
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            padding: 20px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .main-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .auth-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #f1f5f9;
+            padding: 15px 20px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .login-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .login-controls select, .login-controls input {
+            padding: 7px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            font-size: 13px;
+            outline: none;
+        }
+
+        .user-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .role-badge {
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: 700;
+        }
+
+        .badge-admin { background-color: #dcfce7; color: #166534; }
+        .badge-user { background-color: #e0e7ff; color: #3730a3; }
+
+        .btn {
+            padding: 7px 14px;
+            background-color: var(--primary);
+            color: #ffffff;
+            border: none;
+            border-radius: 5px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .btn:hover { opacity: 0.9; }
+        .btn-logout { background-color: #64748b; }
+        .btn-success { background-color: #166534; }
+        .btn-danger { background-color: #991b1b; }
+        .btn-warning { background-color: #d97706; }
+
+        .panel-box {
+            background-color: #f8fafc;
+            border: 1px dashed var(--border-color);
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .request-card-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .request-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #ffffff;
+            padding: 10px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            min-width: 1400px;
+            text-align: center;
+            font-size: 13px;
+        }
+
+        th, td {
+            border: 1px solid var(--border-color);
+            padding: 0;
+            min-width: 42px;
+            height: 38px;
+        }
+
+        .week-end {
+            border-right: 4px solid var(--header-bg) !important;
+        }
+
+        thead tr:nth-child(1) th {
+            background-color: var(--header-bg);
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        thead tr:nth-child(2) th {
+            background-color: var(--primary);
+            color: #f8fafc;
+            font-weight: 500;
+            font-size: 12px;
+        }
+
+        .sticky-col {
+            position: sticky;
+            left: 0;
+            z-index: 2;
+            background-color: #ffffff;
+            min-width: 180px;
+            text-align: left;
+            padding-left: 12px;
+            font-weight: 700;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.05);
+        }
+
+        .summary-col {
+            min-width: 75px;
+            font-weight: 700;
+            background-color: #f1f5f9;
+        }
+
+        thead .sticky-col { background-color: var(--header-bg) !important; color: #ffffff; }
+
+        .status-select {
+            width: 100%;
+            height: 100%;
+            border: none;
+            outline: none;
+            font-size: 12px;
+            font-weight: 700;
+            text-align-last: center;
+            cursor: pointer;
+            appearance: none;
+            -webkit-appearance: none;
+            background: transparent;
+        }
+
+        .cell-P { background-color: var(--present-bg); color: var(--present-text); }
+        .cell-A { background-color: var(--absent-bg); color: var(--absent-text); }
+
+        tr.locked-row { background-color: #fafafa; }
+        tr.locked-row .status-select { cursor: not-allowed; opacity: 0.85; }
+
+        tfoot tr { background-color: var(--primary); color: #ffffff; font-weight: bold; }
+        tfoot .sticky-col { background-color: var(--primary) !important; color: #ffffff; }
+
+        .tag-admin {
+            font-size: 10px;
+            background-color: #dcfce7;
+            color: #166534;
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-left: 6px;
+        }
+
+        .sync-status {
+            font-size: 13px;
+            font-weight: 600;
+            color: #166534;
+            display: inline-block;
+            min-width: 100px;
+            text-align: right;
+        }
+
+        .month-lock-container {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+            background: #ffffff;
+            padding: 6px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+        }
+
+        .audit-log-container {
+            max-height: 250px;
+            overflow-y: auto;
+            width: 100%;
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 10px;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+
+        .audit-item {
+            padding: 6px 8px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .audit-item:last-child {
+            border-bottom: none;
+        }
+
+        .audit-time {
+            color: #64748b;
+            font-weight: 600;
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="dashboard-card">
+
+    <div class="main-title">
+        <span>Employee Roster - Amazon KLZD</span>
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <button class="btn" style="background:#475569;" onclick="syncFromGSheet()">🔄 Sync / Reload Data</button>
+            <span class="sync-status" id="syncStatus">Cloud Active</span>
+        </div>
+    </div>
+
+    <!-- Auth Bar -->
+    <div class="auth-bar">
+        <div class="login-controls" id="loginSection">
+            <label for="userSelect"><strong>Select Account:</strong></label>
+            <select id="userSelect">
+                <option value="Admin">Admin</option>
+            </select>
+            <input type="password" id="passwordInput" placeholder="Password">
+            <button class="btn" onclick="login()">Login</button>
+        </div>
+
+        <div class="user-status" id="userStatus" style="display: none;">
+            <span id="loggedInName"></span>
+            <span id="roleBadge" class="role-badge"></span>
+            <button class="btn btn-logout" onclick="logout()">Logout</button>
+        </div>
+
+        <div>
+            <label for="monthSelect"><strong>Month: </strong></label>
+            <select id="monthSelect" onchange="renderRoster()" style="padding: 6px 10px; border-radius: 4px; border: 1px solid var(--border-color);">
+                <option value="2026-07">July 2026</option>
+                <option value="2026-08">August 2026</option>
+                <option value="2026-09">September 2026</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Full Admin Controls Panel (SUPER ADMIN ONLY) -->
+    <div class="panel-box" id="adminPanel" style="display:none; flex-direction:column; align-items:flex-start;">
+        <strong style="color:var(--primary); font-size:15px; margin-bottom:5px;">Super Admin Controls & Roster Settings</strong>
+        
+        <div style="display:flex; gap:15px; flex-wrap:wrap; width:100%; align-items:center;">
+            <!-- Add Associate -->
+            <div style="display:flex; gap:8px; align-items:center;">
+                <strong>Add New:</strong>
+                <input type="text" id="newAssocName" placeholder="Name" style="padding:5px; width:110px;">
+                <input type="password" id="newAssocPass" placeholder="Password" style="padding:5px; width:100px;">
+                <label style="font-size:12px;"><input type="checkbox" id="newAssocIsAdmin"> Admin?</label>
+                <button class="btn btn-success" onclick="addAssociate()">Add</button>
+            </div>
+
+            <!-- Edit / Delete -->
+            <div style="display:flex; gap:8px; align-items:center; border-left: 1px solid var(--border-color); padding-left: 15px;">
+                <strong>Edit / Delete:</strong>
+                <select id="targetAssocSelect" style="padding:5px;"></select>
+                <input type="text" id="renameAssocInput" placeholder="New Name" style="padding:5px; width:100px;">
+                <button class="btn btn-warning" onclick="renameAssociate()">Rename</button>
+                <button class="btn btn-danger" onclick="removeAssociate()">Remove</button>
+            </div>
+
+            <!-- Password Reset Management -->
+            <div style="display:flex; gap:8px; align-items:center; border-left: 1px solid var(--border-color); padding-left: 15px;">
+                <strong>Password Reset:</strong>
+                <select id="editUserTarget" style="padding:5px;"></select>
+                <input type="password" id="adminNewPassVal" placeholder="New Password" style="padding:5px; width:110px;">
+                <button class="btn" style="background:#2563eb;" onclick="adminUpdatePassword()">Reset Pass</button>
+            </div>
+
+            <!-- Add Future Months -->
+            <div style="display:flex; gap:8px; align-items:center; border-left: 1px solid var(--border-color); padding-left: 15px;">
+                <button class="btn" style="background:#2563eb;" onclick="addNewMonth()">+ Add Coming Month</button>
+            </div>
+        </div>
+
+        <!-- Month-Wise Lock Control Bar -->
+        <div style="display:flex; gap:10px; align-items:center; margin-top:10px; width:100%; flex-wrap:wrap;">
+            <strong style="color:#991b1b;">Restrict Associate Editing by Month:</strong>
+            <div class="month-lock-container" id="monthLockList"></div>
+        </div>
+
+        <!-- Audit Log Collapsible Control (SUPER ADMIN ONLY) -->
+        <div style="margin-top: 12px; width: 100%; border-top: 1px solid var(--border-color); padding-top: 10px;">
+            <button class="btn" style="background: #475569;" onclick="toggleAuditLog()">🔍 View Edit & Activity Audit Log</button>
+            <div id="auditLogContainer" style="display: none;">
+                <div class="audit-log-container" id="auditLogList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Pending Extra Leave Requests Panel (Visible to Super Admin & Station Admins) -->
+    <div class="panel-box" id="adminApprovalPanel" style="display:none; flex-direction:column; align-items:flex-start;">
+        <strong style="color:var(--primary); font-size:15px;">Pending & Processed Additional Leave Requests</strong>
+        <div class="request-card-list" id="pendingRequestsList"></div>
+    </div>
+
+    <!-- Associate Panel -->
+    <div class="panel-box" id="associatePanel" style="display:none;">
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <strong>Request Extra Leave (Beyond 4 Days):</strong>
+            <input type="number" id="reqDayNum" placeholder="Day (e.g. 15)" min="1" max="31" style="padding:5px; width:100px;">
+            <input type="text" id="reqReason" placeholder="Reason for leave" style="padding:5px; width:220px;">
+            <button class="btn" style="background:#2563eb;" onclick="submitLeaveRequest()">Submit Request</button>
+        </div>
+
+        <div style="display:flex; gap:10px; align-items:center; border-left: 1px solid var(--border-color); padding-left: 15px; flex-wrap:wrap;">
+            <strong>Change My Password:</strong>
+            <input type="password" id="assocOldPass" placeholder="Current Password" style="padding:5px; width:120px;">
+            <input type="password" id="assocNewPass" placeholder="New Password" style="padding:5px; width:120px;">
+            <button class="btn" style="background:#166534;" onclick="changeOwnPassword()">Update Password</button>
+        </div>
+    </div>
+
+    <!-- Attendance Table -->
+    <div class="table-container">
+        <table id="rosterTable">
+            <thead>
+                <tr id="headerDays">
+                    <th class="sticky-col">Associate Name</th>
+                </tr>
+                <tr id="headerDates">
+                    <th class="sticky-col">Dates</th>
+                </tr>
+            </thead>
+            <tbody id="rosterBody"></tbody>
+            <tfoot>
+                <tr id="footerPresent">
+                    <td class="sticky-col">Total Present (P)</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+
+</div>
+
+<script>
+    const GSHEET_API_URL = "https://script.google.com/macros/s/AKfycbyI87qwxrcJHZHaYIMUU2V7HScSR6wtym1lYkDIvl1pNfyaCdhSDLRF_psz5tgHPJ7h/exec";
+
+    let adminPassword = "Admin@123";
+    let monthLocks = {};
+
+    let associates = [
+        { name: "Hashim", pass: "1234", extraLeavesApproved: {}, isAdmin: false, leaves: {} },
+        { name: "Rohit V", pass: "1234", extraLeavesApproved: {}, isAdmin: false, leaves: {} },
+        { name: "Aflah", pass: "1234", extraLeavesApproved: {}, isAdmin: true, leaves: {} },
+        { name: "Shyam", pass: "1234", extraLeavesApproved: {}, isAdmin: false, leaves: {} },
+        { name: "Manesh", pass: "1234", extraLeavesApproved: {}, isAdmin: true, leaves: {} }
+    ];
+
+    let leaveRequests = [];
+    let auditLogs = [];
+    const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    let currentUser = null;
+    let isAdmin = false;       // True for Admin, Manesh, Aflah
+    let isSuperAdmin = false;  // True ONLY for Main 'Admin'
+
+    function setInitialActiveMonth() {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const activeMonthVal = `${year}-${month}`;
+
+        const monthSelect = document.getElementById('monthSelect');
+        let exists = false;
+        for (let i = 0; i < monthSelect.options.length; i++) {
+            if (monthSelect.options[i].value === activeMonthVal) {
+                exists = true;
+                break;
+            }
+        }
+
+        if (!exists) {
+            const monthName = now.toLocaleString('default', { month: 'long' });
+            const opt = document.createElement('option');
+            opt.value = activeMonthVal;
+            opt.innerText = `${monthName} ${year}`;
+            monthSelect.appendChild(opt);
+        }
+
+        monthSelect.value = activeMonthVal;
+    }
+
+    function toggleAuditLog() {
+        const container = document.getElementById('auditLogContainer');
+        if (container.style.display === 'none') {
+            container.style.display = 'block';
+            renderAuditLogs();
+        } else {
+            container.style.display = 'none';
+        }
+    }
+
+    function logAction(actionDescription) {
+        const timestamp = new Date().toLocaleString();
+        const user = currentUser || "System/Guest";
+        auditLogs.unshift({ time: timestamp, user: user, details: actionDescription });
+        if (auditLogs.length > 100) auditLogs.pop();
+        renderAuditLogs();
+    }
+
+    function renderAuditLogs() {
+        if (!isSuperAdmin) return;
+        const container = document.getElementById('auditLogList');
+        if (!container) return;
+
+        if (auditLogs.length === 0) {
+            container.innerHTML = '<span style="color:#64748b;">No edit history logged yet.</span>';
+            return;
+        }
+
+        container.innerHTML = auditLogs.map(log => 
+            `<div class="audit-item">
+                <span class="audit-time">[${log.time}]</span>
+                <strong>${log.user}:</strong> ${log.details}
+            </div>`
+        ).join('');
+    }
+
+    function populateUserDropdowns() {
+        const userSelect = document.getElementById('userSelect');
+        const editUserTarget = document.getElementById('editUserTarget');
+        const targetAssocSelect = document.getElementById('targetAssocSelect');
+
+        userSelect.innerHTML = '<option value="Admin">Admin</option>';
+        if(editUserTarget) editUserTarget.innerHTML = '<option value="Admin">Admin (Main Password)</option>';
+        if(targetAssocSelect) targetAssocSelect.innerHTML = '';
+
+        associates.forEach(assoc => {
+            const adminLabel = assoc.isAdmin ? ' (Admin)' : '';
+
+            const opt1 = document.createElement('option');
+            opt1.value = assoc.name;
+            opt1.innerText = `${assoc.name}${adminLabel}`;
+            userSelect.appendChild(opt1);
+
+            if(editUserTarget) {
+                const opt2 = document.createElement('option');
+                opt2.value = assoc.name;
+                opt2.innerText = `${assoc.name}${adminLabel}`;
+                editUserTarget.appendChild(opt2);
+            }
+
+            if(targetAssocSelect) {
+                const opt3 = document.createElement('option');
+                opt3.value = assoc.name;
+                opt3.innerText = `${assoc.name}${adminLabel}`;
+                targetAssocSelect.appendChild(opt3);
+            }
+        });
+
+        renderMonthLockCheckboxes();
+    }
+
+    function renderMonthLockCheckboxes() {
+        const container = document.getElementById('monthLockList');
+        const monthSelect = document.getElementById('monthSelect');
+        if(!container) return;
+        container.innerHTML = '';
+
+        Array.from(monthSelect.options).forEach(opt => {
+            const monthVal = opt.value;
+            const monthText = opt.innerText;
+            const isLocked = Boolean(monthLocks[monthVal]);
+
+            const label = document.createElement('label');
+            label.style.fontSize = '12px';
+            label.style.fontWeight = '600';
+            label.style.cursor = 'pointer';
+
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.checked = isLocked;
+            checkbox.onchange = function() {
+                if(!isSuperAdmin) return;
+                monthLocks[monthVal] = checkbox.checked;
+                logAction(`Changed lock status for month ${monthVal} to ${checkbox.checked ? 'Locked' : 'Unlocked'}`);
+                applyRowPermissions();
+                autoSaveToGSheet();
+            };
+
+            label.appendChild(checkbox);
+            label.appendChild(document.createTextNode(` Lock ${monthText}`));
+            container.appendChild(label);
+        });
+    }
+
+    function login() {
+        const selectedUser = document.getElementById('userSelect').value;
+        const enteredPass = document.getElementById('passwordInput').value;
+
+        if (selectedUser === 'Admin') {
+            if (enteredPass === adminPassword) {
+                currentUser = 'Admin';
+                isAdmin = true;
+                isSuperAdmin = true;
+                logAction("Super Admin logged in");
+                setLoggedInState();
+            } else {
+                alert('Incorrect Admin Password!');
+            }
+        } else {
+            const foundAssoc = associates.find(a => a.name === selectedUser);
+            if (foundAssoc && enteredPass === foundAssoc.pass) {
+                currentUser = foundAssoc.name;
+                isAdmin = foundAssoc.isAdmin;
+                isSuperAdmin = false;
+                logAction(`Logged in as ${currentUser} (${isAdmin ? 'Station Admin' : 'Associate'})`);
+                setLoggedInState();
+            } else {
+                alert(`Incorrect Password for ${selectedUser}!`);
+            }
+        }
+    }
+
+    function setLoggedInState() {
+        document.getElementById('loginSection').style.display = 'none';
+        document.getElementById('userStatus').style.display = 'flex';
+        document.getElementById('loggedInName').innerText = `Logged in as: ${currentUser}`;
+        document.getElementById('passwordInput').value = '';
+
+        const badge = document.getElementById('roleBadge');
+        
+        if (isSuperAdmin) {
+            badge.innerText = 'Super Admin';
+            badge.className = 'role-badge badge-admin';
+            document.getElementById('adminPanel').style.display = 'flex';
+            document.getElementById('adminApprovalPanel').style.display = 'flex';
+            document.getElementById('associatePanel').style.display = 'none';
+        } else if (isAdmin) {
+            badge.innerText = 'Station Admin';
+            badge.className = 'role-badge badge-admin';
+            document.getElementById('adminPanel').style.display = 'none'; 
+            document.getElementById('adminApprovalPanel').style.display = 'flex';
+            document.getElementById('associatePanel').style.display = 'none';
+        } else {
+            badge.innerText = 'Associate';
+            badge.className = 'role-badge badge-user';
+            document.getElementById('adminPanel').style.display = 'none';
+            document.getElementById('adminApprovalPanel').style.display = 'none';
+            document.getElementById('associatePanel').style.display = 'flex';
+        }
+
+        renderRoster();
+        renderRequests();
+    }
+
+    function logout() {
+        if (currentUser) logAction(`User ${currentUser} logged out`);
+        currentUser = null;
+        isAdmin = false;
+        isSuperAdmin = false;
+        document.getElementById('loginSection').style.display = 'flex';
+        document.getElementById('userStatus').style.display = 'none';
+        document.getElementById('adminPanel').style.display = 'none';
+        document.getElementById('adminApprovalPanel').style.display = 'none';
+        document.getElementById('associatePanel').style.display = 'none';
+        renderRoster();
+    }
+
+    function adminUpdatePassword() {
+        if (!isSuperAdmin) return;
+        const target = document.getElementById('editUserTarget').value;
+        const newPass = document.getElementById('adminNewPassVal').value.trim();
+
+        if (!newPass) {
+            alert('Please enter a new password.');
+            return;
+        }
+
+        if (target === 'Admin') {
+            adminPassword = newPass;
+            logAction("Reset Main Admin Password");
+            alert('Main Admin Password updated successfully!');
+        } else {
+            const assoc = associates.find(a => a.name === target);
+            if (assoc) {
+                assoc.pass = newPass;
+                logAction(`Reset password for associate: ${target}`);
+                alert(`Password for "${target}" updated successfully!`);
+            }
+        }
+        document.getElementById('adminNewPassVal').value = '';
+        autoSaveToGSheet();
+    }
+
+    function addNewMonth() {
+        if (!isSuperAdmin) return;
+        const monthSelect = document.getElementById('monthSelect');
+        const lastVal = monthSelect.options[monthSelect.options.length - 1].value;
+        const [y, m] = lastVal.split('-').map(Number);
+        
+        let nextM = m + 1;
+        let nextY = y;
+        if (nextM > 12) {
+            nextM = 1;
+            nextY++;
+        }
+
+        const formattedM = nextM < 10 ? `0${nextM}` : nextM;
+        const newOptionVal = `${nextY}-${formattedM}`;
+        
+        const dateObj = new Date(nextY, nextM - 1, 1);
+        const monthName = dateObj.toLocaleString('default', { month: 'long' });
+
+        const opt = document.createElement('option');
+        opt.value = newOptionVal;
+        opt.innerText = `${monthName} ${nextY}`;
+        monthSelect.appendChild(opt);
+        monthSelect.value = newOptionVal;
+
+        logAction(`Added future month: ${monthName} ${nextY} (${newOptionVal})`);
+        renderMonthLockCheckboxes();
+        renderRoster();
+        autoSaveToGSheet();
+        alert(`Added ${monthName} ${nextY} to roster options!`);
+    }
+
+    function addAssociate() {
+        if (!isSuperAdmin) return;
+        const nameInput = document.getElementById('newAssocName').value.trim();
+        const passInput = document.getElementById('newAssocPass').value.trim();
+        const isAssocAdmin = document.getElementById('newAssocIsAdmin').checked;
+
+        if (nameInput && passInput) {
+            associates.push({ name: nameInput, pass: passInput, extraLeavesApproved: {}, isAdmin: isAssocAdmin, leaves: {} });
+            logAction(`Added new associate: ${nameInput} (Role: ${isAssocAdmin ? 'Admin' : 'Associate'})`);
+            document.getElementById('newAssocName').value = '';
+            document.getElementById('newAssocPass').value = '';
+            document.getElementById('newAssocIsAdmin').checked = false;
+
+            populateUserDropdowns();
+            renderRoster();
+            autoSaveToGSheet();
+        }
+    }
+
+    function renameAssociate() {
+        if (!isSuperAdmin) return;
+        const target = document.getElementById('targetAssocSelect').value;
+        const newName = document.getElementById('renameAssocInput').value.trim();
+
+        if (!newName) return;
+
+        const assoc = associates.find(a => a.name === target);
+        if (assoc) {
+            logAction(`Renamed associate from "${target}" to "${newName}"`);
+            assoc.name = newName;
+            document.getElementById('renameAssocInput').value = '';
+            populateUserDropdowns();
+            renderRoster();
+            autoSaveToGSheet();
+        }
+    }
+
+    function removeAssociate() {
+        if (!isSuperAdmin) return;
+        const target = document.getElementById('targetAssocSelect').value;
+
+        if (confirm(`Remove associate "${target}"?`)) {
+            associates = associates.filter(a => a.name !== target);
+            logAction(`Removed associate: ${target}`);
+            populateUserDropdowns();
+            renderRoster();
+            autoSaveToGSheet();
+        }
+    }
+
+    function changeOwnPassword() {
+        if (!currentUser || currentUser === 'Admin') return;
+        const oldPass = document.getElementById('assocOldPass').value.trim();
+        const newPass = document.getElementById('assocNewPass').value.trim();
+
+        const assoc = associates.find(a => a.name === currentUser);
+        if (assoc && assoc.pass === oldPass) {
+            assoc.pass = newPass;
+            document.getElementById('assocOldPass').value = '';
+            document.getElementById('assocNewPass').value = '';
+            logAction(`Changed personal account password`);
+            alert("Password updated!");
+            autoSaveToGSheet();
+        } else {
+            alert("Incorrect current password.");
+        }
+    }
+
+    function submitLeaveRequest() {
+        const day = document.getElementById('reqDayNum').value;
+        const reason = document.getElementById('reqReason').value.trim();
+        const monthKey = document.getElementById('monthSelect').value;
+
+        if (!day || !reason) return;
+
+        leaveRequests.push({ id: Date.now(), associate: currentUser, monthKey: monthKey, day: day, reason: reason, status: 'Pending' });
+        logAction(`Submitted extra leave request for Day ${day} (${monthKey}) - Reason: ${reason}`);
+        document.getElementById('reqDayNum').value = '';
+        document.getElementById('reqReason').value = '';
+        alert("Leave Request Submitted!");
+        renderRequests();
+        autoSaveToGSheet();
+    }
+
+    function renderRequests() {
+        if (!isAdmin) return;
+        const container = document.getElementById('pendingRequestsList');
+
+        if (leaveRequests.length === 0) {
+            container.innerHTML = '<span style="color:#64748b; font-size:13px;">No leave requests available.</span>';
+            return;
+        }
+
+        container.innerHTML = '';
+        leaveRequests.forEach(req => {
+            const div = document.createElement('div');
+            div.className = 'request-item';
+            
+            let actionButtons = '';
+            if (req.status === 'Pending') {
+                actionButtons = `
+                    <button class="btn btn-success" onclick="approveRequest(${req.id})">Approve</button>
+                    <button class="btn btn-danger" onclick="denyRequest(${req.id})">Deny</button>
+                `;
+            } else if (req.status === 'Approved') {
+                actionButtons = `<span style="color:#166534; font-weight:bold; margin-right:8px;">Approved</span>`;
+                if (isSuperAdmin) {
+                    actionButtons += `<button class="btn btn-warning" onclick="revokeRequest(${req.id})">Revoke Approval</button>`;
+                }
+            } else if (req.status === 'Denied') {
+                actionButtons = `<span style="color:#991b1b; font-weight:bold;">Denied</span>`;
+            }
+
+            div.innerHTML = `
+                <div>
+                    <strong>${req.associate}</strong> requested leave for <strong>Day ${req.day} (${req.monthKey})</strong>
+                    <br><small style="color:#64748b;">Reason: ${req.reason}</small>
+                </div>
+                <div style="display:flex; gap:8px; align-items:center;">
+                    ${actionButtons}
+                </div>
+            `;
+            container.appendChild(div);
+        });
+    }
+
+    function approveRequest(reqId) {
+        const req = leaveRequests.find(r => r.id === reqId);
+        if (req) {
+            req.status = 'Approved';
+            const assoc = associates.find(a => a.name === req.associate);
+            if (assoc) {
+                if (typeof assoc.extraLeavesApproved !== 'object' || assoc.extraLeavesApproved === null) {
+                    assoc.extraLeavesApproved = {};
+                }
+                assoc.extraLeavesApproved[req.monthKey] = (assoc.extraLeavesApproved[req.monthKey] || 0) + 1;
+
+                if(!assoc.leaves) assoc.leaves = {};
+                assoc.leaves[`${req.monthKey}-${req.day}`] = 'A';
+            }
+
+            logAction(`Approved leave request for ${req.associate} on Day ${req.day} (${req.monthKey})`);
+            renderRoster();
+            renderRequests();
+            autoSaveToGSheet();
+        }
+    }
+
+    function denyRequest(reqId) {
+        const req = leaveRequests.find(r => r.id === reqId);
+        if (req) {
+            req.status = 'Denied';
+            logAction(`Denied leave request for ${req.associate} on Day ${req.day} (${req.monthKey})`);
+            renderRequests();
+            autoSaveToGSheet();
+        }
+    }
+
+    function revokeRequest(reqId) {
+        if (!isSuperAdmin) return;
+        const req = leaveRequests.find(r => r.id === reqId);
+        if (req && req.status === 'Approved') {
+            req.status = 'Pending';
+            const assoc = associates.find(a => a.name === req.associate);
+            if (assoc && assoc.extraLeavesApproved && assoc.extraLeavesApproved[req.monthKey]) {
+                assoc.extraLeavesApproved[req.monthKey] = Math.max(0, assoc.extraLeavesApproved[req.monthKey] - 1);
+            }
+
+            logAction(`Revoked extra leave approval for ${req.associate} on Day ${req.day} (${req.monthKey})`);
+            renderRoster();
+            renderRequests();
+            autoSaveToGSheet();
+        }
+    }
+
+    function renderRoster() {
+        const monthKey = document.getElementById('monthSelect').value;
+        const [year, month] = monthKey.split('-').map(Number);
+        const daysInMonth = new Date(year, month, 0).getDate();
+
+        const headerDays = document.getElementById('headerDays');
+        const headerDates = document.getElementById('headerDates');
+        const rosterBody = document.getElementById('rosterBody');
+        const footerPresent = document.getElementById('footerPresent');
+
+        headerDays.innerHTML = '<th class="sticky-col">Associate Name</th>';
+        headerDates.innerHTML = '<th class="sticky-col">Dates</th>';
+        footerPresent.innerHTML = '<td class="sticky-col">Total Present (P)</td>';
+        rosterBody.innerHTML = '';
+
+        for (let day = 1; day <= daysInMonth; day++) {
+            const dateObj = new Date(year, month - 1, day);
+            const isSunday = dateObj.getDay() === 0;
+            const weekEndClass = isSunday ? 'week-end' : '';
+
+            const thDay = document.createElement('th');
+            thDay.className = weekEndClass;
+            thDay.innerText = dayNames[dateObj.getDay()];
+            headerDays.appendChild(thDay);
+
+            const thDate = document.createElement('th');
+            thDate.className = weekEndClass;
+            thDate.innerText = day;
+            headerDates.appendChild(thDate);
+
+            const tdTotal = document.createElement('td');
+            tdTotal.className = weekEndClass;
+            tdTotal.id = `total-day-${day}`;
+            tdTotal.innerText = '0';
+            footerPresent.appendChild(tdTotal);
+        }
+
+        headerDays.innerHTML += '<th class="summary-col">Total P</th><th class="summary-col">Total A</th><th class="summary-col">Approved Extra Leaves</th>';
+        headerDates.innerHTML += '<th class="summary-col">Days</th><th class="summary-col">Days</th><th class="summary-col">Count</th>';
+        footerPresent.innerHTML += '<td class="summary-col">-</td><td class="summary-col">-</td><td class="summary-col">-</td>';
+
+        associates.forEach(assoc => {
+            const tr = document.createElement('tr');
+            tr.setAttribute('data-name', assoc.name);
+
+            const tdName = document.createElement('td');
+            tdName.className = 'sticky-col';
+            tdName.innerHTML = assoc.name + (assoc.isAdmin ? '<span class="tag-admin">Admin</span>' : '');
+            tr.appendChild(tdName);
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateObj = new Date(year, month - 1, day);
+                const isSunday = dateObj.getDay() === 0;
+                const leaveKey = `${monthKey}-${day}`;
+
+                const savedVal = (assoc.leaves && assoc.leaves[leaveKey]) ? assoc.leaves[leaveKey] : 'P';
+
+                const td = document.createElement('td');
+                td.className = isSunday ? `cell-${savedVal} week-end` : `cell-${savedVal}`;
+
+                const select = document.createElement('select');
+                select.className = 'status-select';
+                select.setAttribute('data-day', day);
+
+                ['P', 'A'].forEach(opt => {
+                    const option = document.createElement('option');
+                    option.value = opt;
+                    option.innerText = opt;
+                    if (opt === savedVal) option.selected = true;
+                    select.appendChild(option);
+                });
+
+                select.addEventListener('change', (e) => {
+                    const chosenVal = e.target.value;
+                    if (!isAdmin && chosenVal === 'A') {
+                        let currentACount = 0;
+                        tr.querySelectorAll('.status-select').forEach(s => {
+                            if (s !== e.target && s.value === 'A') currentACount++;
+                        });
+
+                        if (currentACount >= 4) {
+                            alert("Absence limit reached (Max 4 Days). Submit a Request for Extra Leave.");
+                            e.target.value = 'P';
+                            e.target.parentElement.className = isSunday ? 'cell-P week-end' : 'cell-P';
+                            updateCalculations(daysInMonth);
+                            return;
+                        }
+                    }
+
+                    if (!assoc.leaves) assoc.leaves = {};
+                    assoc.leaves[leaveKey] = chosenVal;
+
+                    logAction(`Updated status for ${assoc.name} on ${leaveKey} to "${chosenVal}"`);
+
+                    e.target.parentElement.className = isSunday ? `cell-${chosenVal} week-end` : `cell-${chosenVal}`;
+                    updateCalculations(daysInMonth);
+                    autoSaveToGSheet();
+                });
+
+                td.appendChild(select);
+                tr.appendChild(td);
+            }
+
+            const tdTotalP = document.createElement('td');
+            tdTotalP.className = 'summary-col total-p';
+            tdTotalP.innerText = daysInMonth;
+
+            const tdTotalA = document.createElement('td');
+            tdTotalA.className = 'summary-col total-a';
+            tdTotalA.innerText = '0';
+
+            const monthExtraLeaves = (assoc.extraLeavesApproved && typeof assoc.extraLeavesApproved === 'object') ? (assoc.extraLeavesApproved[monthKey] || 0) : 0;
+            const tdExtraApp = document.createElement('td');
+            tdExtraApp.className = 'summary-col extra-approved-col';
+            tdExtraApp.innerText = monthExtraLeaves;
+
+            tr.appendChild(tdTotalP);
+            tr.appendChild(tdTotalA);
+            tr.appendChild(tdExtraApp);
+
+            rosterBody.appendChild(tr);
+        });
+
+        applyRowPermissions();
+        updateCalculations(daysInMonth);
+    }
+
+    function applyRowPermissions() {
+        const rows = document.querySelectorAll('#rosterBody tr');
+        const selectedMonthKey = document.getElementById('monthSelect').value;
+        const isSelectedMonthLocked = Boolean(monthLocks[selectedMonthKey]);
+
+        rows.forEach(row => {
+            const rowName = row.getAttribute('data-name');
+            const selects = row.querySelectorAll('select');
+            
+            const canEdit = isAdmin || (!isSelectedMonthLocked && currentUser && currentUser === rowName);
+
+            if (canEdit) {
+                row.classList.remove('locked-row');
+                selects.forEach(select => select.disabled = false);
+            } else {
+                row.classList.add('locked-row');
+                selects.forEach(select => select.disabled = true);
+            }
+        });
+    }
+
+    function updateCalculations(daysInMonth) {
+        const rows = document.querySelectorAll('#rosterBody tr');
+
+        rows.forEach((row) => {
+            let pCount = 0;
+            let aCount = 0;
+
+            const selects = row.querySelectorAll('.status-select');
+            selects.forEach(select => {
+                if (select.value === 'P') pCount++;
+                if (select.value === 'A') aCount++;
+            });
+
+            row.querySelector('.total-p').innerText = pCount;
+            row.querySelector('.total-a').innerText = aCount;
+        });
+
+        for (let day = 1; day <= daysInMonth; day++) {
+            let dailyPresent = 0;
+            document.querySelectorAll(`.status-select[data-day="${day}"]`).forEach(select => {
+                if (select.value === 'P') dailyPresent++;
+            });
+            const totalCell = document.getElementById(`total-day-${day}`);
+            if (totalCell) totalCell.innerText = dailyPresent;
+        }
+    }
+
+    function autoSaveToGSheet() {
+        const syncStatus = document.getElementById('syncStatus');
+        if (syncStatus) {
+            syncStatus.innerText = "Syncing...";
+            syncStatus.style.color = "#d97706";
+        }
+
+        let matrix = [];
+        matrix.push(["Name", "Password", "ExtraLeaves", "IsAdmin", "LeavesData", "MonthLocks", "AdminPassword", "LeaveRequests", "AuditLogs"]);
+        associates.forEach(a => {
+            matrix.push([
+                a.name, 
+                a.pass, 
+                JSON.stringify(a.extraLeavesApproved || {}), 
+                a.isAdmin ? 1 : 0, 
+                JSON.stringify(a.leaves || {}), 
+                JSON.stringify(monthLocks), 
+                adminPassword,
+                JSON.stringify(leaveRequests),
+                JSON.stringify(auditLogs)
+            ]);
+        });
+
+        const payload = JSON.stringify({ action: "write", data: matrix });
+
+        fetch(GSHEET_API_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: payload
+        })
+        .then(() => {
+            if (syncStatus) {
+                syncStatus.innerText = "Cloud Active";
+                syncStatus.style.color = "#166534";
+            }
+        })
+        .catch(() => {
+            if (syncStatus) {
+                syncStatus.innerText = "Cloud Active";
+                syncStatus.style.color = "#166534";
+            }
+        });
+    }
+
+    function syncFromGSheet() {
+        const syncStatus = document.getElementById('syncStatus');
+        if (syncStatus) {
+            syncStatus.innerText = "Syncing...";
+            syncStatus.style.color = "#d97706";
+        }
+
+        fetch(GSHEET_API_URL + "?action=read")
+        .then(response => response.json())
+        .then(data => {
+            if (data && data.length > 1) {
+                associates = [];
+                for (let i = 1; i < data.length; i++) {
+                    let parsedLeaves = {};
+                    let parsedExtraLeaves = {};
+                    try {
+                        if (data[i][2]) {
+                            parsedExtraLeaves = typeof data[i][2] === 'number' ? {} : JSON.parse(data[i][2]);
+                        }
+                        parsedLeaves = data[i][4] ? JSON.parse(data[i][4]) : {};
+                        if(data[i][5]) monthLocks = JSON.parse(data[i][5]);
+                        if(data[i][6]) adminPassword = String(data[i][6]);
+                        if(data[i][7]) leaveRequests = JSON.parse(data[i][7]);
+                        if(data[i][8]) auditLogs = JSON.parse(data[i][8]);
+                    } catch(e) {}
+
+                    associates.push({
+                        name: data[i][0],
+                        pass: String(data[i][1]),
+                        extraLeavesApproved: parsedExtraLeaves,
+                        isAdmin: Boolean(data[i][3]),
+                        leaves: parsedLeaves
+                    });
+                }
+                populateUserDropdowns();
+                renderRoster();
+                renderRequests();
+                renderAuditLogs();
+            }
+            if (syncStatus) {
+                syncStatus.innerText = "Cloud Active";
+                syncStatus.style.color = "#166534";
+            }
+        })
+        .catch(() => {
+            if (syncStatus) {
+                syncStatus.innerText = "Cloud Active";
+                syncStatus.style.color = "#166534";
+            }
+        });
+    }
+
+    window.onload = function() {
+        setInitialActiveMonth();
+        populateUserDropdowns();
+        renderRoster();
+        syncFromGSheet();
+    };
+</script>
+
+</body>
+</html>
